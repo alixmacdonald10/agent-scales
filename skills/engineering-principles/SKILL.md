@@ -1,7 +1,7 @@
 ---
 name: engineering-principles
-description: Apply the user's engineering principles on top of ponytail.
-version: 0.6.0
+description: Use when writing or reviewing code. House engineering rules.
+version: 0.7.0
 author: amac
 license: MIT
 platforms: [linux, macos, windows]
