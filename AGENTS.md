@@ -1,0 +1,46 @@
+# AGENTS.md
+
+Rules for agents that work in this repo. It holds personal skills, one folder per skill.
+
+## Layout
+
+```
+skills/<skill-name>/SKILL.md
+```
+
+The folder name equals the `name` in the frontmatter. Put long or optional material in `references/` inside the skill folder.
+
+## Actions
+
+### Add a skill
+1. Run `skills init <skill-name>` inside `skills/`.
+2. Fill in the frontmatter: `name`, `description`, `version` (start at `0.1.0`), `author: amac`, `license`, `platforms`.
+3. Write the body. Include When to Use, the rules or procedure, Pitfalls and Verification.
+4. Add a row to the skills table in `README.md`, with a short explainer.
+
+### Change a skill
+1. Edit `SKILL.md` in this repo. Never edit the installed copy in `~/.agents/skills`. `skills update` overwrites it.
+2. Bump `version`: patch for wording, minor for new or changed rules.
+3. Update the `README.md` explainer if the behavior changed.
+
+### Remove a skill
+1. Delete the folder and its row in `README.md`.
+2. Run `skills remove <skill-name>` to clear the installed copy.
+
+### Install or update
+- Install: `skills add amackerel/agent-scales`
+- Update: `skills update`
+- Check: `skills list`
+
+## Rules
+
+- Keep the `description` under 60 characters, one sentence, ending with a period. Quote it if it contains a colon.
+- Never put secrets, tokens, credentials or PII in a skill.
+- Use repo-relative paths. No machine-local paths such as `/Users/...`.
+- Every `related_skills` entry must name a skill that exists.
+- Keep skills short. About 100 lines for a simple skill, 200 at most. Cut any line that does not change agent behavior.
+- Do not commit or push. I do that myself.
+
+## Writing
+
+All prose in this repo goes through the `/no-ai-slop` skill before it is saved. This covers `SKILL.md` text, `README.md` and this file. Write in simplified technical English (ASD-STE100) at about 80% conformance. Keep code, commands and exact identifiers unchanged.
