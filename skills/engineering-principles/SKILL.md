@@ -1,7 +1,7 @@
 ---
 name: engineering-principles
 description: Apply the user's engineering principles on top of ponytail.
-version: 0.5.0
+version: 0.6.0
 author: amac
 license: MIT
 platforms: [linux, macos, windows]
@@ -77,7 +77,7 @@ Every unit covers:
 - **Property-based tests** for pure logic with a clear invariant: parsers, serializers, round-trips, sorting, math, validation, state machines. Use the stack's standard library (Hypothesis, FsCheck, proptest, fast-check). Keep a few example tests for the happy path, as they document intent.
 - **Integration tests** where the risk sits in the seam: database queries, HTTP clients and servers, queues, file formats, migrations. Use the real dependency or a disposable one (container, in-memory engine). Mock only what you cannot run. Keep the number small and test one seam each.
 - Assert behavior, not implementation. No tests for pass-through code. No over-mocking.
-- Assert the error type or variant, not the message text.
+- Assert the error code (or the error type or variant), never the message text.
 - A bug fix starts with a test that reproduces the bug.
 - Use the repo's existing test framework and layout. Never add a new one unprompted.
 
@@ -110,6 +110,16 @@ The ponytail rules apply to signals too: no noise, no speculative metrics.
 - Log an error once, where it is handled, with the cause attached. No log-and-rethrow.
 - Add a metric or trace only if someone could act on it.
 - **CLI tools:** logs go to stderr. Stdout carries only the program's data output, so pipes and redirects stay clean. This applies in every language.
+
+## Errors
+
+Every error you create has two parts: a machine-readable code and a human-readable message.
+
+- **Code:** a numeric code, such as `1001`. If the code base already uses `UPPER_SNAKE` string codes (`ORDER_NOT_FOUND`), or the user prefers them, use those instead. Follow the existing style. Define each code once, in one place, as a named enum or constant with an explicit value, so a code never depends on its position. Never change a code after release, and never reuse a retired one. Other systems branch on the code, so they write their handling once.
+- **Message:** plain text for people. It may change at any time, so no code may parse or match it. Never put secrets or PII in it.
+- **Meaning:** if the meaning of an error changes, add a new code. Adding a code is safe. Changing one breaks callers.
+- **Boundaries:** API and CLI errors return both the code and the message, plus the request or trace id.
+- Log the code as a structured field.
 
 ## Services and network calls
 
@@ -156,4 +166,5 @@ Done when: tests pass, nothing unrequested was built, no dead code, every commen
 - Each function has one stated responsibility.
 - No observability tooling was created that the user did not ask for.
 - Each outbound call has a timeout, and any retry is safe to repeat.
+- Each new error has a stable code defined once, and no test or caller depends on its message.
 - The diff contains nothing the task did not need.

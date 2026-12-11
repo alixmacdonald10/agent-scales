@@ -2,7 +2,7 @@
 
 Tools and idioms only. General rules live in `SKILL.md`.
 
-Dependencies you may add: `rstest` and `criterion` (both under `[dev-dependencies]`) and, for a plain CLI binary, `log` with `fern`.
+Dependencies you may add: `thiserror`, `rstest` and `criterion` (the last two under `[dev-dependencies]`) and, for a plain CLI binary, `log` with `fern`.
 
 ## Cargo.toml
 Set Clippy pedantic in the manifest. The low priority lets single `allow` lines override it:
@@ -21,6 +21,11 @@ In a workspace, use `[workspace.lints.clippy]` and add `[lints] workspace = true
 - Match the error variant, not the message text.
 - Doc tests (`///` examples) count as tests. Keep them correct.
 
+## Error codes
+- One `ErrorCode` enum with explicit discriminants, for example `#[repr(u32)] enum ErrorCode { OrderNotFound = 1001 }`. Never reorder or renumber it.
+- Each error type has `fn code(&self) -> ErrorCode`. Match on the code, not on the `Display` text.
+- If the repo uses string codes, use an enum with an `as_str()` method that returns the `UPPER_SNAKE` value.
+
 ## Benchmarks
 - Use `criterion`, with files in `benches/` and `harness = false` on each `[[bench]]` entry in `Cargo.toml`. Run `cargo bench`.
 - Run it before the change and after, and report criterion's change figures.
@@ -32,7 +37,8 @@ In a workspace, use `[workspace.lints.clippy]` and add `[lints] workspace = true
 
 ## Style
 - No `unwrap()` or `expect()` in non-test code. Use `?`. Use `expect("reason")` only for a provable invariant, and state it.
-- `thiserror` for library error types and `anyhow` for binaries, if the repo has them.
+- Prefer `thiserror` for every custom error type: `#[derive(Error)]`, `#[error("...")]` for the message, and `#[from]` or `#[source]` to keep the cause. Do not hand-write `Display` and `Error` impls.
+- `anyhow` is for top-level binary glue only, where no caller needs to match the error. Never return it from a library or from code that has an `ErrorCode`.
 - Fix ownership. Do not `clone()` to quiet the borrow checker.
 - Doc comments: `///`, one line. Add `# Errors` and `# Panics` sections where they apply.
 

@@ -34,6 +34,11 @@ New projects get this table. In an existing project, add it only if there is no 
 - Integration: in-memory SQLite, `tmp_path`, or `testcontainers` if the repo has it.
 - Async: the repo's plugin (`pytest-asyncio` or `anyio`).
 
+## Error codes
+- One `ErrorCode` class that extends `enum.IntEnum`, with explicit values, for example `ORDER_NOT_FOUND = 1001`. Never renumber it.
+- A base exception with a `code` attribute and a `message`. Subclass it for each error. Return `code` and `message` in API responses, for example as fields of a pydantic model.
+- If the repo uses string codes, use `enum.StrEnum` with the `UPPER_SNAKE` values.
+
 ## Benchmarks
 - Use `pytest-benchmark`: a test that takes the `benchmark` fixture. Keep these tests in a `benchmarks/` folder, so the normal test run stays fast.
 - Before the change: `pytest benchmarks --benchmark-save=before`. After: `pytest benchmarks --benchmark-compare=<id of the saved run>`. Report the compared figures.
