@@ -1,7 +1,7 @@
 ---
 name: engineering-principles
 description: Apply the user's engineering principles on top of ponytail.
-version: 0.4.0
+version: 0.5.0
 author: amac
 license: MIT
 platforms: [linux, macos, windows]
@@ -19,6 +19,17 @@ House rules for any agent writing, reviewing or debugging code. Load `ponytail` 
 
 - Writing, refactoring, reviewing or debugging code
 - Don't use for: emails or non-code documents
+
+## Language rules
+
+Before you write code, detect the language from the repo and load its reference with `skill_view(name='engineering-principles', file_path='references/<file>')`. Load every file that matches.
+
+| Marker file | Reference |
+|-------------|-----------|
+| `pyproject.toml`, `requirements.txt`, `*.py` | `python.md` |
+| `Cargo.toml` | `rust.md` |
+
+A reference holds tools, commands and idioms only. Every rule that applies to all languages lives in this file. A reference never overrides it. Use the repo's own tools first. Add a dependency only if the reference lists it, or the user asks. No match: apply the principles and say the language has no reference.
 
 ## Personality
 
@@ -66,6 +77,7 @@ Every unit covers:
 - **Property-based tests** for pure logic with a clear invariant: parsers, serializers, round-trips, sorting, math, validation, state machines. Use the stack's standard library (Hypothesis, FsCheck, proptest, fast-check). Keep a few example tests for the happy path, as they document intent.
 - **Integration tests** where the risk sits in the seam: database queries, HTTP clients and servers, queues, file formats, migrations. Use the real dependency or a disposable one (container, in-memory engine). Mock only what you cannot run. Keep the number small and test one seam each.
 - Assert behavior, not implementation. No tests for pass-through code. No over-mocking.
+- Assert the error type or variant, not the message text.
 - A bug fix starts with a test that reproduces the bug.
 - Use the repo's existing test framework and layout. Never add a new one unprompted.
 
@@ -92,9 +104,22 @@ The ponytail rules apply to signals too: no noise, no speculative metrics.
 - Prefer OpenTelemetry for traces, metrics and logs. If the repo already has an observability setup, use that instead.
 - **New code:** instrument boundaries only: inbound requests, outbound calls, state changes, failures.
 - **Existing code:** add inline log or trace calls through what is already there. Never build the logger, exporter, collector config or tracing setup from scratch unless asked. If none exists, say so and ask.
+- Never set up an SDK, exporter or collector unless asked. That belongs in the entry point.
+- A plain CLI binary with no logging may get a minimal stderr logger from the reference's tools.
 - Logs are structured and leveled, carry the ids needed to debug, and never contain secrets or PII.
 - Log an error once, where it is handled, with the cause attached. No log-and-rethrow.
 - Add a metric or trace only if someone could act on it.
+- **CLI tools:** logs go to stderr. Stdout carries only the program's data output, so pipes and redirects stay clean. This applies in every language.
+
+## Services and network calls
+
+- **Timeouts:** every outbound call has an explicit connect timeout and total timeout, set from config. A slow service must never block the app.
+- **Retries:** retry only transient failures (timeouts, connection resets, 429, 503). Use exponential backoff with jitter, a maximum attempt count, and a total deadline. Honor `Retry-After`. Never retry other 4xx errors.
+- **Idempotency:** retry a non-idempotent call only with an idempotency key. The client makes one key per logical operation and reuses it on every retry. If the receiving service is ours and has no dedupe, add it: store the key with the result and return the stored result on a repeat. Retries must never double-count or leave undefined state.
+- **Correlation:** every outbound call forwards the caller's trace context. With OpenTelemetry, use the W3C `traceparent` header through the propagator. Without it, forward `X-Request-Id`, or create one at the entry point. Put the id in every log line.
+- **Auth:** authentication and authorization are middleware that cover every route by default. Public routes are an explicit, short opt-out list. Default to deny. Add a test that fails when a route has no auth and is not on the list.
+- **Performance:** on a critical system (a hot path, or one with a latency or throughput target), benchmark before and after the change on the same inputs and machine. Report both numbers and the change in the reply. If the result is no gain or a loss, say so.
+- Test timeout, retry and duplicate-request paths with a fake clock and a fake service. Never use real sleeps.
 
 ## Writing
 
@@ -107,12 +132,12 @@ Write all prose in the code base in simplified technical English, following ASD-
 
 ## Procedure
 
-1. Scope per ponytail: list what the change must touch.
+1. Load the language reference. Scope per ponytail: list what the change must touch.
 2. If the code is testable, write the failing tests: happy, bad, edge.
 3. Implement the smallest passing change.
 4. Refactor names, duplication and responsibility.
 5. Add observability at the relevant boundary, using what the repo has.
-6. Run the full test suite and report the real output.
+6. Last step, after the final edit: run the reference's format, lint, type-check and test commands, through the repo's runner if it has one. Fix every finding and rerun until clean. Silence a rule only with a one-line reason. Report the real output, or say why a command could not run. Warnings in code you did not touch go in the `Found:` line, not in your diff.
 
 Done when: tests pass, nothing unrequested was built, no dead code, every comment explains a non-obvious why or states a contract.
 
@@ -126,7 +151,9 @@ Done when: tests pass, nothing unrequested was built, no dead code, every commen
 
 ## Verification
 
+- The language reference was loaded, or the reply says none exists.
 - Each new behavior in testable code has a test that failed before the change.
 - Each function has one stated responsibility.
 - No observability tooling was created that the user did not ask for.
+- Each outbound call has a timeout, and any retry is safe to repeat.
 - The diff contains nothing the task did not need.

@@ -6,9 +6,10 @@ Rules for agents that work in this repo. It holds personal skills, one folder pe
 
 ```
 skills/<skill-name>/SKILL.md
+skills/<skill-name>/references/<file>.md   (optional)
 ```
 
-The folder name equals the `name` in the frontmatter. Put long or optional material in `references/` inside the skill folder.
+The folder name equals the `name` in the frontmatter. Put long or optional material in `references/`.
 
 ## Actions
 
@@ -22,6 +23,12 @@ The folder name equals the `name` in the frontmatter. Put long or optional mater
 1. Edit `SKILL.md` in this repo. Never edit the installed copy in `~/.agents/skills`. `skills update` overwrites it.
 2. Bump `version`: patch for wording, minor for new or changed rules.
 3. Update the `README.md` explainer if the behavior changed.
+
+### Add a language to engineering-principles
+1. Write `skills/engineering-principles/references/<language>.md` with these sections: allowed dependencies, tests, observability, style, lint and format commands, pitfalls. Keep it near 30 lines.
+2. Put tools, commands and idioms in the reference. Put any rule that applies to every language in `SKILL.md`. Never repeat a general rule in a reference.
+3. Add its marker files to the table in the "Language rules" section of `SKILL.md`.
+4. Bump the minor version and update the language list in `README.md`.
 
 ### Remove a skill
 1. Delete the folder and its row in `README.md`.
@@ -43,4 +50,4 @@ The folder name equals the `name` in the frontmatter. Put long or optional mater
 
 ## Writing
 
-All prose in this repo goes through the `/no-ai-slop` skill before it is saved. This covers `SKILL.md` text, `README.md` and this file. Write in simplified technical English (ASD-STE100) at about 80% conformance. Keep code, commands and exact identifiers unchanged.
+All prose in this repo goes through the `/no-ai-slop` skill before it is saved. This covers every `.md` file. Write in simplified technical English (ASD-STE100) at about 80% conformance. Keep code, commands and exact identifiers unchanged.
