@@ -25,7 +25,7 @@ The folder name equals the `name` in the frontmatter. Put long or optional mater
 3. Update the `README.md` explainer if the behavior changed.
 
 ### Add a language to engineering-principles
-1. Write `skills/engineering-principles/references/<language>.md` with these sections: allowed dependencies, tests, observability, style, lint and format commands, pitfalls. Keep it near 30 lines.
+1. Write `skills/engineering-principles/references/<language>.md` with these sections: allowed dependencies, tests, observability, style, lint and format commands, pitfalls. Keep it between 30 and 80 lines.
 2. Put tools, commands and idioms in the reference. Put any rule that applies to every language in `SKILL.md`. Never repeat a general rule in a reference.
 3. Add its marker files to the table in the "Language rules" section of `SKILL.md`.
 4. Bump the minor version and update the language list in `README.md`.

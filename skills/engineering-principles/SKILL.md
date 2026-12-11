@@ -1,7 +1,7 @@
 ---
 name: engineering-principles
 description: Use when writing or reviewing code. House engineering rules.
-version: 0.7.0
+version: 0.8.0
 author: amac
 license: MIT
 platforms: [linux, macos, windows]
@@ -28,6 +28,7 @@ Before you write code, detect the language from the repo and load its reference 
 |-------------|-----------|
 | `pyproject.toml`, `requirements.txt`, `*.py` | `python.md` |
 | `Cargo.toml` | `rust.md` |
+| `*.sql`, `migrations/`, or any task that touches SQL, a schema or a migration | `sql.md` (in addition to the language file) |
 
 A reference holds tools, commands and idioms only. Every rule that applies to all languages lives in this file. A reference never overrides it. Use the repo's own tools first. Add a dependency only if the reference lists it, or the user asks. No match: apply the principles and say the language has no reference.
 
@@ -111,6 +112,22 @@ The ponytail rules apply to signals too: no noise, no speculative metrics.
 - Add a metric or trace only if someone could act on it.
 - **CLI tools:** logs go to stderr. Stdout carries only the program's data output, so pipes and redirects stay clean. This applies in every language.
 
+## Untrusted input
+
+Treat all input as hostile until proven safe: HTTP requests, CLI arguments, files, environment variables, queue messages, responses from other services, and model output.
+
+- **Validate at the boundary** against a schema or an allow-list: type, length, range, format. Reject bad input with an error code. Do not try to repair it.
+- **Never build a query, command or document by joining strings with input.** Keep data apart from code:
+  - SQL: parameterized queries (also called prepared statements, bind variables). Never format input into the SQL text. Names of tables and columns cannot be parameters, so pick them from an allow-list.
+  - Shell: do not start a shell. Run the program directly with an argument list.
+  - HTML, URL, JSON, XML, log lines: escape for the exact output context, at the point of output. Use the framework's auto-escaping, and do not turn it off.
+- **Paths:** resolve the final path, then check that it stays inside the allowed base directory. Reject `..` escapes and symlinks that leave it.
+- **URLs from input:** allow-list the scheme and host before you fetch them, to stop server-side request forgery.
+- **Deserialization:** parse only into typed schemas. Never load untrusted data with formats that can run code (for example `pickle`).
+- Cap the size of every body, upload and collection you accept.
+- Never log raw secrets. Escape or encode input in log lines, so it cannot forge entries.
+- Tests for input handling use hostile cases: injection strings, `../` paths, oversized values, empty values, odd Unicode.
+
 ## Errors
 
 Every error you create has two parts: a machine-readable code and a human-readable message.
@@ -167,4 +184,5 @@ Done when: tests pass, nothing unrequested was built, no dead code, every commen
 - No observability tooling was created that the user did not ask for.
 - Each outbound call has a timeout, and any retry is safe to repeat.
 - Each new error has a stable code defined once, and no test or caller depends on its message.
+- Input is validated at the boundary, and no query, command or path is built by joining strings with input.
 - The diff contains nothing the task did not need.

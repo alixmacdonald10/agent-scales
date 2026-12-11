@@ -25,12 +25,14 @@ My engineering rules on top of [ponytail](https://github.com/DietrichGebert/pony
 - **Test-first work** on testable code, with unit, property-based and integration tests. UI and infrastructure are left alone unless I ask.
 - **Observability** with OpenTelemetry, or the repo's own setup. Existing code gets inline calls only. CLI tools log to stderr and keep stdout for data.
 - **Network rules:** timeouts on every outbound call, retries with backoff and jitter, idempotency keys, trace ids forwarded, and auth as opt-out middleware.
+- **Untrusted input:** validate at the boundary, use parameterized queries and argument lists, escape per output context, and confine paths.
 - **Error rules:** every error has an immutable numeric code (or the repo's `UPPER_SNAKE` codes) and a human-readable message that may change.
 - **Benchmarks** before and after a change to a critical system, reported to me.
 - **Legacy code rules:** minimal change, relevant tests only, and a short risk report at the end of each reply (`Untested`, `Conventions`, `Found`).
 - **Format and lint as the last step** of every change. The agent reruns the commands until they pass and reports the real output.
 - **Language rules** in `references/`. The agent loads the file that matches the repo:
   - `python.md`: uv and `.venv` by default, pytest, pytest-benchmark, hypothesis, pydantic, ty, ruff with every rule on, and `uv audit` on every run.
+  - `sql.md`: PostgreSQL by default, UUID v7 keys, safe migrations, keyset pagination, locking and idempotency patterns, and `sqlfluff`.
   - `rust.md`: thiserror, rstest, proptest, criterion, Clippy pedantic, `cargo audit` on every run, `tracing`, and `fern` for CLI binaries.
 - **Writing:** comments, docs and commit messages in ASD-STE100 Simplified Technical English.
 

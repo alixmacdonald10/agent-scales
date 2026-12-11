@@ -34,6 +34,13 @@ New projects get this table. In an existing project, add it only if there is no 
 - Integration: in-memory SQLite, `tmp_path`, or `testcontainers` if the repo has it.
 - Async: the repo's plugin (`pytest-asyncio` or `anyio`).
 
+## Untrusted input
+- SQL: placeholders with the driver's parameters, for example `cursor.execute("... WHERE id = ?", (item_id,))`. No f-strings or `%` in SQL text. With SQLAlchemy, use bound parameters, not `text()` with joined strings.
+- Processes: `subprocess.run([...], shell=False)` with an argument list. Never `shell=True` or `os.system` with input.
+- Paths: `(base / name).resolve()`, then check `is_relative_to(base.resolve())`.
+- HTML: use the template engine's auto-escaping, or `html.escape`. Never `eval`, `exec` or `pickle.loads` on input.
+- Validate with `pydantic` at the boundary. Ruff's `S` rules (`S608` SQL strings, `S602` and `S604` shell, `S301` pickle) catch many of these.
+
 ## Error codes
 - One `ErrorCode` class that extends `enum.IntEnum`, with explicit values, for example `ORDER_NOT_FOUND = 1001`. Never renumber it.
 - A base exception with a `code` attribute and a `message`. Subclass it for each error. Return `code` and `message` in API responses, for example as fields of a pydantic model.

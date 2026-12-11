@@ -21,6 +21,13 @@ In a workspace, use `[workspace.lints.clippy]` and add `[lints] workspace = true
 - Match the error variant, not the message text.
 - Doc tests (`///` examples) count as tests. Keep them correct.
 
+## Untrusted input
+- SQL: bind parameters, for example `sqlx::query("... WHERE id = $1").bind(id)`, or the repo's query builder. Never `format!` input into SQL.
+- Processes: `std::process::Command::new(program).arg(arg)`. Never `sh -c` with input.
+- Paths: `canonicalize()` the result, then check `starts_with(base)`.
+- Parse into typed structs with `serde`. Add `#[serde(deny_unknown_fields)]` on request types.
+- Parse once at the boundary into types that cannot hold invalid values. Do not pass raw `String` inward.
+
 ## Error codes
 - One `ErrorCode` enum with explicit discriminants, for example `#[repr(u32)] enum ErrorCode { OrderNotFound = 1001 }`. Never reorder or renumber it.
 - Each error type has `fn code(&self) -> ErrorCode`. Match on the code, not on the `Display` text.
