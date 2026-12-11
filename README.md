@@ -5,10 +5,10 @@ My personal agent skills. Each skill gives an AI coding agent a specific persona
 ## Install
 
 ```sh
-skills add amackerel/agent-scales
+skills add alixmacdonald10/agent-scales
 ```
 
-This copies the skills into `~/.agents/skills`, which Hermes reads. Start a new agent session to load them. Update with `skills update`.
+The `skills` CLI is the preferred way to install. It keeps all your skills in one place, `~/.agents/skills`, and links them to every agent you use. The repo is public, so it needs no login. Hermes reads that folder. Start a new agent session to load them. Update with `skills update`.
 
 ## Skills
 
@@ -18,7 +18,7 @@ This copies the skills into `~/.agents/skills`, which Hermes reads. Start a new 
 
 ### engineering-principles
 
-My engineering rules on top of the `ponytail` skill, which must be installed too. Ponytail covers KISS, YAGNI and DRY. This skill adds:
+My engineering rules on top of [ponytail](https://github.com/DietrichGebert/ponytail), which must be installed too. Use the `skills` CLI: `skills add DietrichGebert/ponytail`. Other install methods are in its [INSTALL.md](https://github.com/DietrichGebert/ponytail/blob/main/INSTALL.md). Ponytail covers KISS, YAGNI and DRY. This skill adds:
 
 - **Personality:** a teacher with radical candor. Verdict first, no filler.
 - **Single responsibility** and self-documenting code.
@@ -30,3 +30,7 @@ My engineering rules on top of the `ponytail` skill, which must be installed too
 ## Add or change a skill
 
 See [AGENTS.md](AGENTS.md).
+
+## License
+
+[MIT](LICENSE)

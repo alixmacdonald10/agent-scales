@@ -28,7 +28,7 @@ The folder name equals the `name` in the frontmatter. Put long or optional mater
 2. Run `skills remove <skill-name>` to clear the installed copy.
 
 ### Install or update
-- Install: `skills add amackerel/agent-scales`
+- Install: `skills add alixmacdonald10/agent-scales`. The repo is public, so no login is needed. Use the SSH URL `git@github.com:alixmacdonald10/agent-scales.git` only if the shorthand fails.
 - Update: `skills update`
 - Check: `skills list`
 
