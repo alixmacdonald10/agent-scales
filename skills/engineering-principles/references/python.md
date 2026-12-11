@@ -41,6 +41,12 @@ New projects get this table. In an existing project, add it only if there is no 
 - HTML: use the template engine's auto-escaping, or `html.escape`. Never `eval`, `exec` or `pickle.loads` on input.
 - Validate with `pydantic` at the boundary. Ruff's `S` rules (`S608` SQL strings, `S602` and `S604` shell, `S301` pickle) catch many of these.
 
+## Secrets
+- Use `pydantic.SecretStr` (or `SecretBytes`) for every secret field. Its `repr`, `str` and JSON output show `**********`.
+- Read the value only at the point of use, with `.get_secret_value()`. Do not store the result.
+- Load settings through `pydantic-settings` if the repo has it, so secrets arrive as `SecretStr` from the environment.
+- Use `getpass` or the environment for interactive secrets. Never pass a secret as a command-line argument, because other users can see it in the process list.
+
 ## Error codes
 - One `ErrorCode` class that extends `enum.IntEnum`, with explicit values, for example `ORDER_NOT_FOUND = 1001`. Never renumber it.
 - A base exception with a `code` attribute and a `message`. Subclass it for each error. Return `code` and `message` in API responses, for example as fields of a pydantic model.

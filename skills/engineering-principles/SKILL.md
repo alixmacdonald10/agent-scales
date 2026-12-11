@@ -1,7 +1,7 @@
 ---
 name: engineering-principles
 description: Use when writing or reviewing code. House engineering rules.
-version: 0.8.0
+version: 0.9.0
 author: amac
 license: MIT
 platforms: [linux, macos, windows]
@@ -128,6 +128,17 @@ Treat all input as hostile until proven safe: HTTP requests, CLI arguments, file
 - Never log raw secrets. Escape or encode input in log lines, so it cannot forge entries.
 - Tests for input handling use hostile cases: injection strings, `../` paths, oversized values, empty values, odd Unicode.
 
+## Secrets
+
+Passwords, tokens, API keys, private keys, connection strings and session ids are secrets.
+
+- **Source:** never hard-code a secret. Read it from the environment or a secret manager. Prefer managed identity to a static credential.
+- **Wrapper type:** hold every secret in a type that hides its value in debug output, string conversion, logs and serialization. Read the real value only at the point of use, with an explicit call. Use the language's standard type (see the reference). If it has none, write a small wrapper that redacts on every output path.
+- **Never** put a secret in a log line, error message, URL, query string, metric label, trace attribute or test fixture. Tests use fake values.
+- Do not copy a secret into a plain string, a struct field or a return value that outlives its use.
+- Never commit `.env` files or other secret files. Check that they are in `.gitignore`.
+- Test that a secret does not appear in the debug output or serialized form of the object that holds it.
+
 ## Errors
 
 Every error you create has two parts: a machine-readable code and a human-readable message.
@@ -185,4 +196,5 @@ Done when: tests pass, nothing unrequested was built, no dead code, every commen
 - Each outbound call has a timeout, and any retry is safe to repeat.
 - Each new error has a stable code defined once, and no test or caller depends on its message.
 - Input is validated at the boundary, and no query, command or path is built by joining strings with input.
+- Every secret is held in a redacting wrapper and never appears in a log, error or fixture.
 - The diff contains nothing the task did not need.

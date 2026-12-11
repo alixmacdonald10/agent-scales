@@ -26,6 +26,7 @@ My engineering rules on top of [ponytail](https://github.com/DietrichGebert/pony
 - **Observability** with OpenTelemetry, or the repo's own setup. Existing code gets inline calls only. CLI tools log to stderr and keep stdout for data.
 - **Network rules:** timeouts on every outbound call, retries with backoff and jitter, idempotency keys, trace ids forwarded, and auth as opt-out middleware.
 - **Untrusted input:** validate at the boundary, use parameterized queries and argument lists, escape per output context, and confine paths.
+- **Secrets:** never hard-coded, held in redacting wrapper types (`secrecy::SecretBox` in Rust, `SecretStr` in Python), and never logged.
 - **Error rules:** every error has an immutable numeric code (or the repo's `UPPER_SNAKE` codes) and a human-readable message that may change.
 - **Benchmarks** before and after a change to a critical system, reported to me.
 - **Legacy code rules:** minimal change, relevant tests only, and a short risk report at the end of each reply (`Untested`, `Conventions`, `Found`).

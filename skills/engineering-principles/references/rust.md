@@ -2,7 +2,7 @@
 
 Tools and idioms only. General rules live in `SKILL.md`.
 
-Dependencies you may add: `thiserror`, `rstest` and `criterion` (the last two under `[dev-dependencies]`) and, for a plain CLI binary, `log` with `fern`.
+Dependencies you may add: `thiserror`, `secrecy`, `rstest` and `criterion` (the last two under `[dev-dependencies]`) and, for a plain CLI binary, `log` with `fern`.
 
 ## Cargo.toml
 Set Clippy pedantic in the manifest. The low priority lets single `allow` lines override it:
@@ -27,6 +27,12 @@ In a workspace, use `[workspace.lints.clippy]` and add `[lints] workspace = true
 - Paths: `canonicalize()` the result, then check `starts_with(base)`.
 - Parse into typed structs with `serde`. Add `#[serde(deny_unknown_fields)]` on request types.
 - Parse once at the boundary into types that cannot hold invalid values. Do not pass raw `String` inward.
+
+## Secrets
+- Wrap every secret in `secrecy::SecretBox<T>`. For text use `SecretString`. Their `Debug` output is redacted.
+- Read the value only at the point of use, with `.expose_secret()`. Do not store the result.
+- Build the secret at the boundary: deserialize config into `SecretString`, or call `SecretString::from(value)`. Do not derive `Serialize` for a type that holds one.
+- `secrecy` clears the memory when the value drops. That only helps if you do not copy the value out.
 
 ## Error codes
 - One `ErrorCode` enum with explicit discriminants, for example `#[repr(u32)] enum ErrorCode { OrderNotFound = 1001 }`. Never reorder or renumber it.
