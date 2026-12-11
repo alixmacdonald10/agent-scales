@@ -21,7 +21,7 @@ The folder name equals the `name` in the frontmatter. Put long or optional mater
 
 ### Change a skill
 1. Edit `SKILL.md` in this repo. Never edit the installed copy in `~/.agents/skills`. `skills update` overwrites it.
-2. Bump `version`: patch for wording, minor for new or changed rules.
+2. Bump `version`: patch for wording, minor for new or changed rules. A push to `main` with a new version makes the `tag` workflow create the tag `v<version>`, with `git-cliff` release notes from conventional commits. Without a bump, no tag is made. Use conventional commit messages (`feat:`, `fix:`, `chore:`) so the notes are not empty.
 3. Update the `README.md` explainer if the behavior changed.
 
 ### Add a language to engineering-principles
