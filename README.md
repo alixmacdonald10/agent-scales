@@ -15,6 +15,7 @@ The `skills` CLI is the preferred way to install. It keeps all your skills in on
 | Skill | Use it for |
 |-------|-----------|
 | [engineering-principles](skills/engineering-principles/SKILL.md) | Any code work: writing, refactoring, reviewing, debugging |
+| [iac-principles](skills/iac-principles/SKILL.md) | OpenTofu `.tf` infrastructure code for Azure and AWS |
 
 ### engineering-principles
 
@@ -36,6 +37,17 @@ My engineering rules on top of [ponytail](https://github.com/DietrichGebert/pony
   - `sql.md`: PostgreSQL by default, UUID v7 keys, safe migrations, keyset pagination, locking and idempotency patterns, and `sqlfluff`.
   - `rust.md`: thiserror, rstest, proptest, criterion, Clippy pedantic, `cargo audit` on every run, `tracing`, and `fern` for CLI binaries.
 - **Writing:** comments, docs and commit messages in ASD-STE100 Simplified Technical English.
+
+### iac-principles
+
+House rules for OpenTofu on Azure and AWS. Load it with `engineering-principles`, which supplies the personality, writing style and secrets rules. It adds:
+
+- **Hard stops:** no `apply`, `destroy` or state change without my approval in that session. `plan` only when I ask. State and variable files are never read.
+- **Code rules:** pinned versions, small modules, `moved` blocks, `prevent_destroy` on data, managed identity or IAM roles, and least privilege.
+- **Plan review:** totals, every replacement and destroy, and anything touching data, IAM, networking or public access.
+- **Native tests** with `mock_provider` and `command = plan`, so they need no credentials and create nothing.
+- **Checks as the last step:** `tofu fmt`, `validate`, `test`, `trivy config` and `semgrep`, skipped with a note when a scanner is missing.
+- **Design and pipeline rules** in `references/design.md`: RPO and RTO first, one state per environment, private and versioned storage, logging created with the resource, plan on pull request, apply only from CI behind approval.
 
 ## Add or change a skill
 

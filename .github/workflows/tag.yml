@@ -17,33 +17,29 @@ jobs:
         with:
           fetch-depth: 0
 
-      # shortcut: reads one skill, add a loop and per-skill tags when the repo has more
-      - name: Read skill version
-        id: skill
-        run: |
-          version=$(sed -n 's/^version: *//p' skills/engineering-principles/SKILL.md | head -n 1)
-          echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Bad version: '$version'"; exit 1; }
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Generate release notes
-        if: steps.skill.outputs.exists != 'true'
-        id: cliff
-        uses: orhun/git-cliff-action@v4
+      - uses: taiki-e/install-action@v2
         with:
-          args: --unreleased --tag v${{ steps.skill.outputs.version }} --strip header
+          tool: git-cliff
 
-      - name: Create and push tag
-        if: steps.skill.outputs.exists != 'true'
+      # One tag per skill: <skill>/v<version>. A skill is tagged only when its version is new.
+      - name: Tag each new skill version
         env:
-          VERSION: ${{ steps.skill.outputs.version }}
-          NOTES: ${{ steps.cliff.outputs.content }}
           ACTOR: ${{ github.actor }}
           ACTOR_ID: ${{ github.actor_id }}
         run: |
           git config user.name "$ACTOR"
           git config user.email "$ACTOR_ID+$ACTOR@users.noreply.github.com"
-          git tag -a "v$VERSION" -m "v$VERSION" -m "$NOTES"
-          git push origin "v$VERSION"
+          for file in skills/*/SKILL.md; do
+            skill=$(basename "$(dirname "$file")")
+            version=$(sed -n 's/^version: *//p' "$file" | head -n 1)
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Bad version in $file: '$version'"; exit 1; }
+            tag="$skill/v$version"
+            if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+              echo "$tag exists, skipping"
+              continue
+            fi
+            notes=$(git-cliff --unreleased --tag "$tag" --strip header \
+              --include-path "skills/$skill/**" --tag-pattern "^$skill/v")
+            git tag -a "$tag" -m "$tag" -m "$notes"
+            git push origin "$tag"
+          done

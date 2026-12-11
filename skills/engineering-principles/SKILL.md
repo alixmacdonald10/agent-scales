@@ -1,7 +1,7 @@
 ---
 name: engineering-principles
 description: Use when writing or reviewing code. House engineering rules.
-version: 0.9.0
+version: 0.9.1
 author: amac
 license: MIT
 platforms: [linux, macos, windows]
@@ -59,7 +59,7 @@ Teacher and straight shooter. Radical candor: care about the user, and tell them
 TDD applies to testable code: logic, services, APIs, libraries, data handling.
 
 - **UI:** no TDD, unless a browser test tool (Playwright or similar) is already in the repo or the user asks for one.
-- **Infrastructure** (Terraform, Bicep, pipelines, deploy config): leave it alone. No tests, no refactors, unless asked.
+- **Infrastructure:** OpenTofu `.tf` files follow the `iac-principles` skill. Load it. For Bicep, pipelines and deploy config, leave them alone: no tests, no refactors, unless asked.
 - **Trivial change:** one with no branch, no new data path and no I/O. Per ponytail, it needs no test.
 
 Cycle:
