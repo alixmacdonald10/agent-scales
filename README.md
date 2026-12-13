@@ -52,7 +52,7 @@ House rules for OpenTofu on Azure and AWS. Load it with `engineering-principles`
 
 ### flashcards
 
-Generates spaced-repetition flashcards in any markdown document, in the `Question::Answer` format that the obsidian-spaced-repetition plugin reads. It reads the whole document, writes one card per core idea under `## Flashcards`, appends only, and never touches the plugin's `<!--SR:...-->` review lines or existing cards. Every card has one correct answer and makes the learner produce it, not recognise it. When the user reports cards that keep failing, it proposes splits or rewrites as a separate, approved pass. When the document has an `area:` frontmatter field, cards get the `#flashcards/<area>` deck tag.
+Generates spaced-repetition flashcards in any markdown document, in the `Question::Answer` format that the obsidian-spaced-repetition plugin reads. It reads the whole document, writes one card per core idea under `## Flashcards`, appends only, and never touches the plugin's `<!--SR:...-->` review lines or existing cards. Every card has one correct answer and makes the learner produce it, not recognise it. When the user reports cards that keep failing, it proposes splits or rewrites as a separate, approved pass. When the document has an `area:` frontmatter field, cards get a nested `#flashcards/<area>/<topic>` deck tag, so each area is easy to navigate and train in the spaced-repetition app.
 
 ## Add or change a skill
 

@@ -1,7 +1,7 @@
 ---
 name: flashcards
 description: Add spaced-repetition flashcards to any markdown document.
-version: 0.2.0
+version: 0.3.0
 author: amac
 license: MIT
 platforms: [linux, macos, windows]
@@ -37,7 +37,7 @@ Question?::Answer
 - The learner must produce the answer. No yes/no, recognition, or "which of these" prompts. Recall tests beat recognition tests for retention.
 - Build context into the question text when it helps: a sentence around the missing fact. The plugin has no cloze format, so the context lives in the question.
 - The plugin appends an `<!--SR:...-->` line after each review. Never write or edit these lines.
-- Tag: use `#flashcards` by default. If the document has an `area:` field in its frontmatter, or the user names a deck, use `#flashcards/<area>`. In a folder of related documents, reuse a tag that is already there: `grep -rh '^#flashcards' <folder> | sort -u`. Add a new tag only when none fits.
+- Tag: use `#flashcards` by default. If the document has an `area:` field in its frontmatter, or the user names a deck, use `#flashcards/<area>`. Add topic subtags for finer navigation and training in the spaced-repetition app: `#flashcards/<area>/<topic>`, e.g. `#flashcards/system-design/databases`. In a folder of related documents, reuse a tag that is already there: `grep -rh '^#flashcards' <folder> | sort -u`. Add a new tag or subtag only when none fits.
 - Never put review intervals or scheduling hints in cards. The plugin schedules reviews.
 
 ## Procedure
