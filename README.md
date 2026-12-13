@@ -16,6 +16,7 @@ The `skills` CLI is the preferred way to install. It keeps all your skills in on
 |-------|-----------|
 | [engineering-principles](skills/engineering-principles/SKILL.md) | Any code work: writing, refactoring, reviewing, debugging |
 | [iac-principles](skills/iac-principles/SKILL.md) | OpenTofu `.tf` infrastructure code for Azure and AWS |
+| [flashcards](skills/flashcards/SKILL.md) | Spaced-repetition flashcards in any markdown document |
 
 ### engineering-principles
 
@@ -48,6 +49,10 @@ House rules for OpenTofu on Azure and AWS. Load it with `engineering-principles`
 - **Native tests** with `mock_provider` and `command = plan`, so they need no credentials and create nothing.
 - **Checks as the last step:** `tofu fmt`, `validate`, `test`, `trivy config` and `semgrep`, skipped with a note when a scanner is missing.
 - **Design and pipeline rules** in `references/design.md`: RPO and RTO first, one state per environment, private and versioned storage, logging created with the resource, plan on pull request, apply only from CI behind approval.
+
+### flashcards
+
+Generates spaced-repetition flashcards in any markdown document, in the `Question::Answer` format that the obsidian-spaced-repetition plugin reads. It reads the whole document, writes one card per core idea under `## Flashcards`, appends only, and never touches the plugin's `<!--SR:...-->` review lines or existing cards. Every card has one correct answer and makes the learner produce it, not recognise it. When the user reports cards that keep failing, it proposes splits or rewrites as a separate, approved pass. When the document has an `area:` frontmatter field, cards get the `#flashcards/<area>` deck tag.
 
 ## Add or change a skill
 
