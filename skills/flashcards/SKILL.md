@@ -1,7 +1,7 @@
 ---
 name: flashcards
 description: Add spaced-repetition flashcards to any markdown document.
-version: 0.1.0
+version: 0.2.0
 author: amac
 license: MIT
 platforms: [linux, macos, windows]
@@ -42,10 +42,10 @@ Question?::Answer
 
 ## Procedure
 
-1. Resolve targets. Use the paths the user names. For a folder, find documents with no `## Flashcards` section or no cards:
+1. Resolve targets. Use the paths the user names. For a folder, find documents with no `## Flashcards` section or no cards. The scan must ignore fenced code blocks, because code like `String::new()` contains `::`:
 
    ```sh
-   for f in <folder>/*.md; do grep -q '::' "$f" || echo "$f"; done
+   for f in <folder>/*.md; do awk '/^```/{f=!f; next} !f && /::/' "$f" | grep -q . || echo "$f"; done
    ```
 
 2. Read each document in full. Skip stubs with no real content and list them as skipped.
