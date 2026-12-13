@@ -1,6 +1,6 @@
 # agent-scales
 
-My personal agent skills. Each skill gives an AI coding agent a specific personality and way of working. Install them once with the `skills` CLI and every agent on my machine uses them.
+A collection of Hermes agent skills. Each skill gives an AI coding agent a specific personality and way of working. Install them once with the `skills` CLI.
 
 ## Install
 
