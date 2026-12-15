@@ -38,6 +38,7 @@ My engineering rules on top of [ponytail](https://github.com/DietrichGebert/pony
   - `python.md`: uv and `.venv` by default, pytest, pytest-benchmark, hypothesis, pydantic, ty, ruff with every rule on, and `uv audit` on every run.
   - `sql.md`: PostgreSQL by default, UUID v7 keys, safe migrations, keyset pagination, locking and idempotency patterns, and `sqlfluff`.
   - `rust.md`: thiserror, rstest, proptest, criterion, Clippy pedantic, `cargo audit` on every run, `tracing`, and `fern` for CLI binaries.
+- **Live systems:** commands run only against local or disposable resources. A change to a shared database, cloud account or queue needs my approval, and the agent never hunts for credentials. `sql.md` repeats this for SQL.
 - **Task to PR:** a router. GitHub repos use ponytail's `ponytail-task-to-pr`. Azure DevOps repos use `ado-task-to-pr` (below). Only I start them, by name.
 - **Writing:** comments, docs and commit messages in ASD-STE100 Simplified Technical English.
 

@@ -1,7 +1,7 @@
 ---
 name: engineering-principles
 description: Use when writing or reviewing code. House engineering rules.
-version: 0.10.0
+version: 0.11.0
 author: amac
 license: MIT
 platforms: [linux, macos, windows]
@@ -167,6 +167,10 @@ Write all prose in the code base in simplified technical English, following ASD-
 - One word, one meaning. Use the same term for the same thing.
 - Prefer common words: "use", not "utilize"; "start", not "initiate".
 - Keep exact identifiers, error text and quoted strings unchanged.
+
+## Live systems
+
+Run commands only against local or disposable resources. A command that changes a shared system (a database, a cloud account, a queue, a deployed service) needs the user's approval for that command in the current session. Without it, write the change as code or a script and give it to the user to run. Never look for credentials to reach a shared system. A push inside a task-to-PR workflow that the user started is covered by that approval.
 
 ## Procedure
 

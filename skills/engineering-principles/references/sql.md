@@ -4,6 +4,13 @@ Tools and idioms only. General rules live in `SKILL.md`. Load this file with the
 
 Dialect: PostgreSQL. If the repo uses another database, follow it and apply only the parts that fit.
 
+## Hard stops
+This file tells you how to write SQL. It does not allow you to run it against a real system.
+- Write migrations and queries as files. Run them only against a disposable database that you created for the task, such as a local container.
+- Never run DDL, a backfill, `DROP`, `TRUNCATE`, `REFRESH MATERIALIZED VIEW` or any other write on a shared, staging or production database. Give the user the SQL and the reason, and let the user run it. A write needs the user's approval for that statement, in the current session.
+- `EXPLAIN ANALYZE` runs the statement. Use it only on a disposable database. On a shared database use plain `EXPLAIN`, and only on a connection the user gave you.
+- Do not look for connection strings in `.env` files or the environment. Use only a connection the user gives you for the task.
+
 ## Schema
 - Primary keys: `uuid` with UUID v7, because it is unique and sorts by creation time, so B-tree inserts stay at the end of the index. Never use UUID v4 as a primary key. Postgres 18 has `uuidv7()`. On older versions, generate the key in the application.
 - UUID v7 contains a timestamp. If creation time must stay private, add a separate opaque public id.
@@ -39,7 +46,7 @@ Dialect: PostgreSQL. If the repo uses another database, follow it and apply only
 - Events: write them to an outbox table in the same transaction as the state change. A relay publishes them. Consumers de-duplicate.
 
 ## Performance
-- `EXPLAIN (ANALYZE, BUFFERS)` before and after a change to a hot query. It runs the statement, so wrap writes in a transaction and roll back. Report the plan and timing change.
+- `EXPLAIN (ANALYZE, BUFFERS)` before and after a change to a hot query. It runs the statement, so on the disposable database wrap writes in a transaction and roll back. Report the plan and timing change.
 - A sequential scan on a large table is the signal to check for a missing index. On a small table it is fine.
 - Partial and composite indexes: put equality columns first. Drop indexes nothing uses.
 - Expensive read, tolerable staleness: a materialized view. Refresh with `REFRESH MATERIALIZED VIEW CONCURRENTLY`, which needs a unique index and does not block readers.
