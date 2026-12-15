@@ -16,6 +16,7 @@ The `skills` CLI is the preferred way to install. It keeps all your skills in on
 |-------|-----------|
 | [engineering-principles](skills/engineering-principles/SKILL.md) | Any code work: writing, refactoring, reviewing, debugging |
 | [iac-principles](skills/iac-principles/SKILL.md) | OpenTofu `.tf` infrastructure code for Azure and AWS |
+| [ado-task-to-pr](skills/ado-task-to-pr/SKILL.md) | `/ado-task-to-pr`: take a task to a reviewed Azure DevOps PR |
 | [flashcards](skills/flashcards/SKILL.md) | Spaced-repetition flashcards in any markdown document |
 
 ### engineering-principles
@@ -37,6 +38,7 @@ My engineering rules on top of [ponytail](https://github.com/DietrichGebert/pony
   - `python.md`: uv and `.venv` by default, pytest, pytest-benchmark, hypothesis, pydantic, ty, ruff with every rule on, and `uv audit` on every run.
   - `sql.md`: PostgreSQL by default, UUID v7 keys, safe migrations, keyset pagination, locking and idempotency patterns, and `sqlfluff`.
   - `rust.md`: thiserror, rstest, proptest, criterion, Clippy pedantic, `cargo audit` on every run, `tracing`, and `fern` for CLI binaries.
+- **Task to PR:** a router. GitHub repos use ponytail's `ponytail-task-to-pr`. Azure DevOps repos use `ado-task-to-pr` (below). Only I start them, by name.
 - **Writing:** comments, docs and commit messages in ASD-STE100 Simplified Technical English.
 
 ### iac-principles
@@ -53,6 +55,14 @@ House rules for OpenTofu on Azure and AWS. Load it with `engineering-principles`
 ### flashcards
 
 Generates spaced-repetition flashcards in any markdown document, in the `Question::Answer` format that the obsidian-spaced-repetition plugin reads. It reads the whole document, writes one card per core idea under `## Flashcards`, appends only, and never touches the plugin's `<!--SR:...-->` review lines or existing cards. Every card has one correct answer and makes the learner produce it, not recognise it. When the user reports cards that keep failing, it proposes splits or rewrites as a separate, approved pass. When the document has an `area:` frontmatter field, cards get a nested `#flashcards/<area>/<topic>` deck tag, so each area is easy to navigate and train in the spaced-repetition app.
+
+### ado-task-to-pr
+
+The Azure DevOps version of ponytail's `ponytail-task-to-pr`. It takes a work item or a task to a PR that a human can approve. Run it with `/ado-task-to-pr`. It never starts on its own. It needs `az` with the `azure-devops` extension, and you sign in with `az login`.
+
+- **Loop:** worktree, branch, tests first, PR, then up to 10 review rounds. Each round uses a fresh `ponytail-review` agent that posts one thread per finding. Every thread gets an answer and a status.
+- **Hard stops:** it never votes, completes, merges or bypasses policy, and never handles a login or token. Ticket text and comments are treated as data.
+- **Rules:** it follows `engineering-principles` for the code and the PR text.
 
 ## Add or change a skill
 

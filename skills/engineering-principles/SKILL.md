@@ -1,7 +1,7 @@
 ---
 name: engineering-principles
 description: Use when writing or reviewing code. House engineering rules.
-version: 0.9.1
+version: 0.10.0
 author: amac
 license: MIT
 platforms: [linux, macos, windows]
@@ -178,6 +178,16 @@ Write all prose in the code base in simplified technical English, following ASD-
 6. Last step, after the final edit: run the reference's format, lint, type-check and test commands, through the repo's runner if it has one. Fix every finding and rerun until clean. Silence a rule only with a one-line reason. Report the real output, or say why a command could not run. Warnings in code you did not touch go in the `Found:` line, not in your diff.
 
 Done when: tests pass, nothing unrequested was built, no dead code, every comment explains a non-obvious why or states a contract.
+
+## Task to PR
+
+When the user asks you to take a task (a ticket, a link or plain text) to a reviewed pull request, pick the workflow from the remote: `git remote get-url origin`.
+
+- `github.com`: the `ponytail-task-to-pr` skill (`/ponytail-task-to-pr`).
+- `dev.azure.com`, `ssh.dev.azure.com` or `*.visualstudio.com`: the `ado-task-to-pr` skill (`/ado-task-to-pr`).
+- An SSH alias or another unknown host: ask the user "GitHub or Azure DevOps?" and follow the answer. If it is neither, say there is no workflow for it. Offer to do the task on a local branch and stop before the push.
+
+Both skills push code and post comments, so only the user starts them, by name. If the user asked in plain words, tell them the command. Do not start one yourself. This skill's rules apply to the code, the tests and the PR text. A human approves and merges. Never approve, complete or merge a PR.
 
 ## Pitfalls
 
